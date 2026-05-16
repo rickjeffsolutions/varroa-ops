@@ -1,0 +1,64 @@
+# requirements.txt
+# varroa-ops — mite load detection + hive telemetry aggregator
+# last updated: god knows when. sometime in april i think
+# TODO: ask Priya about pinning these before the v0.4 release
+
+# core stuff — don't touch
+flask==3.0.3
+flask-socketio==5.3.6
+sqlalchemy==2.0.29
+alembic==1.13.1
+psycopg2-binary==2.9.9
+redis==5.0.4
+celery==5.3.6
+pydantic==2.7.1
+python-dotenv==1.0.1
+
+# sensor / serial comms
+pyserial==3.5
+paho-mqtt==1.6.1
+RPi.GPIO==0.7.1
+
+# data science stuff that i swear i will use eventually
+# (aron keeps asking why these are here — because the ML pipeline is COMING, aron)
+# see JIRA-3341
+tensorflow==2.16.1
+torch==2.3.0
+torchvision==0.18.0
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.4.2
+
+# мне нужен был matplotlib один раз и теперь он просто живёт здесь
+matplotlib==3.8.4
+seaborn==0.13.2
+
+# api + auth
+pyjwt==2.8.0
+bcrypt==4.1.2
+httpx==0.27.0
+requests==2.31.0
+
+# utils
+click==8.1.7
+rich==13.7.1
+arrow==1.3.0
+tenacity==8.3.0
+python-slugify==8.0.4
+
+# monitoring / alerting
+sentry-sdk==2.3.1
+prometheus-client==0.20.0
+
+# dev / test — TODO: split into dev-requirements.txt at some point (blocked since Feb)
+pytest==8.2.0
+pytest-asyncio==0.23.6
+pytest-cov==5.0.0
+black==24.4.2
+ruff==0.4.4
+mypy==1.10.0
+factory-boy==3.3.0
+
+# 왜 이게 필요한지 기억이 안나는데 지우면 뭔가 망가짐
+lxml==5.2.1
+beautifulsoup4==4.12.3

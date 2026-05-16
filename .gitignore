@@ -1,0 +1,106 @@
+# varroa-ops .gitignore
+# Mikael kept committing his .env AGAIN so here we are
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+pip-wheel-metadata/
+.installed.cfg
+lib/
+lib64/
+.pytest_cache/
+.mypy_cache/
+.hypothesis/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+nosetests.xml
+pytestdebug.log
+
+# venv — ne touche pas, ça marche enfin
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.virtualenv/
+
+# Rust
+target/
+Cargo.lock
+# actually keep Cargo.lock if this becomes a binary crate, idk yet — see #441
+*.rlib
+*.rmeta
+**/*.rs.bk
+
+# Node / frontend junk (why does the dashboard even need node_modules, ask Priya)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.npm/
+.yarn/
+dist/
+.next/
+.nuxt/
+
+# secrets — господи, please keep these out
+.env
+.env.*
+.env.local
+.env.*.local
+*.pem
+*.key
+secrets.yaml
+secrets.yml
+config/local.py
+# TODO: add vault token files when we actually set up vault (blocked since March 14)
+
+# OS garbage
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# logs — 벌들이 죽고있어요 and we were logging it to /tmp the whole time, nice
+logs/
+*.log
+log/
+varroa_scan_*.json
+
+# misc
+*.bak
+*.tmp
+scratch/
+TODO.md
+# not TODO.md in docs/ though, that one matters
