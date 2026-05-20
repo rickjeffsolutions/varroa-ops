@@ -1,35 +1,89 @@
-# CHANGELOG
+# Changelog
 
-All notable changes to VarroaOps are documented here.
-
----
-
-## [2.4.1] - 2026-04-29
-
-- Fixed a race condition in the treatment cycle scheduler that was causing duplicate oxalic acid log entries when two hives in the same apiary block were updated within the same sync window (#1337)
-- Patched the USDA APHIS report generator to stop omitting colony count totals when any hive in the set had a null mite wash reading — was silently dropping rows, which is bad when an inspector is standing in your barn
-- Minor fixes
+All notable changes to VarroaOps will be documented here.
+Format loosely based on Keep a Changelog. Loosely. Don't @ me.
 
 ---
 
-## [2.4.0] - 2026-03-11
+## [1.4.2] - 2026-05-20
 
-- Reworked the mite load trend forecasting model to weight recent alcohol wash results more heavily; collapse risk scores should feel a lot more responsive now instead of lagging a week behind what the sensor data is already telling you
-- Added tamper-evident ledger export to PDF — mostly for commercial ops that need to hand something physical to a state apiarist (#892)
-- EU BeeKeeping Regulation report template updated to reflect the April 2025 amendment on treatment substance disclosure fields; old template is still selectable if you're filing retroactively
-- Performance improvements
+### Fixed
+- Sensor sync was dropping packets on colonies >48h offline — finally tracked down
+  the off-by-one in `poll_interval` rounding. Blamed it on the firmware for three weeks.
+  It was us. It was always us. (#441)
+- Ledger entries with null `treatment_date` were silently corrupting the weekly roll-up.
+  Added a guard but honestly we should've had this from day one — TODO: ask Ragnhild
+  about adding schema validation at the API layer before this bites us again
+- Fixed double-write bug when hive sensor reconnects after sleep cycle. Was causing
+  phantom mite count spikes. Tobias noticed this in March and I kept forgetting to fix it.
+  Fixed. Sorry Tobias.
+- `syncHiveState()` now correctly handles partial payloads from BLE devices — previously
+  it would just bail on the whole batch. Bad behavior. CR-2291.
+
+### Changed
+- Ledger view now groups by apiary before colony — seems obvious in retrospect,
+  no idea why we had it the other way. Probably my fault from the original MVP sprint
+- Mite count thresholds updated per COLOSS 2025-Q4 guidelines (was using 2023 values,
+  whoops — noticed by a user in the forum, not by us, embarrassing)
+- Improved error messages on sensor pairing failure. The old message was literally
+  "error: see logs". Inexcusable. Changed to something a human can read.
+
+### Added
+- New `force_sync` endpoint for manual triggering without waiting for poll cycle.
+  Been meaning to add this since November — JIRA-8827
+- Basic retry logic on ledger write failures. Three attempts, exponential backoff.
+  Should've had this in v1.0 but hier sind wir.
 
 ---
 
-## [2.3.2] - 2025-12-02
+## [1.4.1] - 2026-04-03
 
-- Hive sensor ingestion pipeline now handles dropped packets from the more common Bluetooth-based mite monitoring hardware without stalling the entire sync job (#441)
-- Fixed the apiary map view clipping hive status badges on Safari — somehow this survived testing for four months
+### Fixed
+- Hotfix: registration flow was broken for new apiaries created after March 28 deploy.
+  Timezone issue. Always a timezone issue. // пока не трогай это
+- PDF export for mite logs wasn't including the apiary header row on page 2+
+
+### Changed
+- Bumped `sensor-bridge` dependency to 3.1.7 (had a memory leak we were hitting on
+  long-running daemon installs)
 
 ---
 
-## [2.3.0] - 2025-10-14
+## [1.4.0] - 2026-03-11
 
-- Initial release of the audit ledger sync feature; treatment records are now written to an append-only log with per-entry checksums so nothing can quietly get edited after the fact
-- Oxalic acid treatment cycle UI got a significant overhaul — you can now define a vaporization schedule across multiple hive groups and the app will remind you at each interval instead of making you do the calendar math yourself
-- Added bulk import for legacy spreadsheet data (CSV only for now, Excel support is on the list), which I know is the thing everyone has been asking about since launch
+### Added
+- Multi-apiary dashboard — finally. Only took 8 months of user requests.
+- Treatment ledger with full audit trail (who applied what, when, which colony)
+- BLE sensor support for TempMesh v2 hardware (v1 still works, don't panic)
+- CSV export for ledger data — Fatima asked for this back in January, here it is
+
+### Changed
+- Sensor polling now configurable per-colony instead of global. Big one.
+- Auth tokens now expire after 90 days instead of never (security review said "please")
+
+### Fixed
+- Colony archive wasn't actually archiving, just hiding from default view. Real fix now.
+- Mite count graph Y-axis was sometimes starting at -1 for reasons nobody could explain
+
+---
+
+## [1.3.x] - 2025 (various)
+
+Several patch releases through the year. Mostly stability stuff, one nasty race condition
+in the sync queue that took us embarrassingly long to find. See git log if you care.
+The `1.3.4` release broke PDF generation for about 6 hours on a Tuesday. Sorry everyone.
+
+---
+
+## [1.2.0] - 2025-06-18
+
+### Added
+- Initial sensor sync architecture (rough but functional)
+- Hive ledger v1 (very basic, many limitations, we knew)
+- Email alerts for threshold breaches
+
+---
+
+## [1.0.0] - 2025-01-07
+
+Initial release. It works. Mostly.
